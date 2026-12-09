@@ -1,0 +1,87 @@
+{
+  "_": [
+    "Socle déclaratif embarqué — tâche d'idéation `archi-portee-cascade`.",
+    "",
+    "« Embarquer le socle déclaratif dans le binaire et l'ingérer au premier",
+    "démarrage, comme les gabarits actuels. Un projet le surcharge depuis son",
+    "propre .solo/ sans le remplacer, et ne peut en aucun cas y ajouter un verbe. »",
+    "",
+    "Ce fichier est du JSON et non la syntaxe `:::` des fichiers .solo/, et c'est",
+    "délibéré : `:::` est la grammaire de la **connaissance** (ce qu'un projet",
+    "raconte), alors qu'ici on **déclare** des règles typées, dont les structures",
+    "existent déjà côté Rust. Les faire transiter par une grammaire de prose",
+    "aurait demandé une couche de traduction sans rien apporter.",
+    "",
+    "Chaque recette déclare sa `classe` d'opération — immediat, court ou long",
+    "(`archi-classe-operation`). Sans classe, refus : rien ne pourrait décider si",
+    "l'opération doit bloquer l'écran ou partir en file.",
+    "",
+    "Aucune section `verbes` n'existe, et il n'y en aura pas : le vocabulaire",
+    "exécutable est un tableau `const` du binaire (`archi-registre-verbes`).",
+    "Une déclaration compose des verbes, elle n'en invente jamais."
+  ],
+
+  "concepts": [
+    { "code": "chemin-projet", "libelle": "Chemin du projet", "description": "Où le projet vit sur la machine.", "ordre": 10 },
+    { "code": "type-projet", "libelle": "Type de projet", "description": "Tauri, Laravel, Spring Boot, …", "ordre": 20 },
+    { "code": "gestionnaire-paquets", "libelle": "Gestionnaire de paquets", "description": "npm, composer, cargo, maven…", "ordre": 30 },
+    { "code": "commande-lancement", "libelle": "Commande de lancement", "description": "Ce qu'on tape pour démarrer le projet en développement.", "ordre": 40 },
+    { "code": "commande-test", "libelle": "Commande de test", "description": "Ce qu'on tape pour lancer la suite de tests.", "ordre": 50 },
+    { "code": "commande-build", "libelle": "Commande de build", "description": "Ce qu'on tape pour produire un livrable.", "ordre": 60 },
+    { "code": "port-dev", "libelle": "Port de développement", "description": "Le port occupé par le serveur de développement.", "ordre": 70 },
+    { "code": "branche-principale", "libelle": "Branche principale", "description": "La branche stable du dépôt.", "ordre": 80 },
+    { "code": "depot-distant", "libelle": "Dépôt distant", "description": "L'adresse du dépôt d'origine.", "ordre": 90 },
+    { "code": "script-lancement", "libelle": "Script de lancement", "description": "L'enchaînement qui ouvre le projet prêt à travailler.", "ordre": 100 },
+    { "code": "etat-git", "libelle": "État du dépôt", "description": "Ce que le dépôt a de non commité.", "ordre": 110 },
+    { "code": "magasin-retenu", "libelle": "Magasin retenu", "description": "Le magasin choisi par l'utilisateur quand deux appareils ont divergé (archi-sync-conflit-question). Solo ne tranche pas seul : il présente la divergence et range la décision ici.", "ordre": 120 },
+    { "code": "organisation-retenue", "libelle": "Organisation retenue", "description": "La décision prise sur une proposition de réorganisation de l'interface (intra-proposition-portee). Solo ne réorganise jamais seul : il propose avec sa portée, et range ici ce qui a été décidé — oui comme non.", "ordre": 121 }
+  ],
+
+  "recettes": [
+    {
+      "code": "preparer-lancement",
+      "libelle": "Préparer le lancement",
+      "description": "Réunir de quoi ouvrir le projet prêt à travailler.",
+      "produit": "script-lancement",
+      "classe": "court",
+      "ingredients": [
+        { "concept": "chemin-projet", "requis": true, "ordre": 1 },
+        { "concept": "commande-lancement", "requis": true, "ordre": 2 },
+        { "concept": "port-dev", "requis": false, "ordre": 3 }
+      ],
+      "etapes": [
+        { "verbe": "ouvrir-chemin", "arguments": { "cible": "chemin-projet" }, "ordre": 1 },
+        { "verbe": "lancer-detache", "arguments": { "commande": "commande-lancement", "cwd": "chemin-projet" }, "ordre": 2 }
+      ]
+    },
+    {
+      "code": "situer-le-depot",
+      "libelle": "Situer le dépôt",
+      "description": "Savoir où en est le dépôt avant de reprendre le travail.",
+      "produit": "etat-git",
+      "classe": "court",
+      "ingredients": [
+        { "concept": "chemin-projet", "requis": true, "ordre": 1 },
+        { "concept": "branche-principale", "requis": false, "ordre": 2 }
+      ],
+      "etapes": [
+        { "verbe": "lancer-commande", "arguments": { "commande": "git status --short", "cwd": "chemin-projet" }, "ordre": 1 }
+      ]
+    }
+  ],
+
+  "fournisseurs": [
+    { "concept": "chemin-projet", "genre": "magasin", "cout_machine": 0, "cout_attention": 0 },
+    { "concept": "type-projet", "genre": "magasin", "cout_machine": 0, "cout_attention": 0 },
+
+    { "concept": "commande-lancement", "genre": "question", "cible": "Avec quelle commande lance-t-on ce projet en développement ?", "cout_machine": 0, "cout_attention": 2 },
+    { "concept": "commande-test", "genre": "question", "cible": "Comment lance-t-on les tests ?", "cout_machine": 0, "cout_attention": 2 },
+    { "concept": "commande-build", "genre": "question", "cible": "Comment produit-on un livrable ?", "cout_machine": 0, "cout_attention": 2, "moment_opportun": "repos" },
+    { "concept": "port-dev", "genre": "question", "cible": "Sur quel port tourne le serveur de développement ?", "cout_machine": 0, "cout_attention": 1, "reversible": true },
+
+    { "concept": "branche-principale", "genre": "calcul", "cible": "git", "cout_machine": 1, "cout_attention": 0 },
+    { "concept": "depot-distant", "genre": "calcul", "cible": "git", "cout_machine": 1, "cout_attention": 0 },
+    { "concept": "etat-git", "genre": "calcul", "cible": "git", "cout_machine": 1, "cout_attention": 0 },
+    { "concept": "script-lancement", "genre": "recette", "cible": "preparer-lancement", "cout_machine": 1, "cout_attention": 0 }
+  ]
+}

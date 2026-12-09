@@ -1,0 +1,9 @@
+# Normalise les fins de ligne en LF pour tous les fichiers texte.
+# Évite que la conversion CRLF (Windows) modifie le contenu des migrations SQL
+# et casse le checksum sqlx ("migration N has been modified").
+* text=auto eol=lf
+
+# Binaires : jamais normalisés.
+*.png binary
+*.ico binary
+*.icns binary

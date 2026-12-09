@@ -1,0 +1,39 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Secrets du projet (identifiants) — ne jamais versionner
+.solo/secrets.md
+
+# Rust : target/ remonte à la racine avec le workspace Cargo
+/target
+
+# Généré par l'outillage / bacs à sable locaux
+.flowbite-react
+dump.rdb
+# projet de test généré par le scaffolding de Solo, pas du code de Solo
+/mon-app
+
+# Agent copié pour l'installateur (npm run bundle)
+src-tauri/binaries/

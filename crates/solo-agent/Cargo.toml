@@ -1,0 +1,70 @@
+# `solo-agent` — le service qui détient les données.
+#
+# Un seul programme, déployé deux fois (idéation `architecture-noyau`) : sur la
+# machine, il ouvre SQLite, pilote le runner et détient le coffre-fort ; en
+# ligne, il ouvrira PostgreSQL sans runner ni coffre-fort. C'est ce qui rend
+# l'hébergement acceptable : le serveur ne peut rien exécuter chez personne.
+#
+# Il est un **programme séparé de la fenêtre** : s'il vivait dedans, fermer Solo
+# couperait la synchronisation et le déport d'action.
+
+[package]
+name = "solo-agent"
+description = "Service local de Solo : propriétaire de la base, du runner et du coffre-fort"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "solo-agent"
+path = "src/main.rs"
+
+[dependencies]
+solo-core = { path = "../solo-core" }
+axum = { workspace = true }
+tower-http = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+dirs = { workspace = true }
+rand = { workspace = true }
+base64 = { workspace = true }
+# `oneshot` : servir l'APK par `ServeFile` après avoir retiré les en-têtes de plage.
+tower = { workspace = true }
+# Le relais du tunnel (`relais.rs`) : le client HTTP/1 de hyper, sur lequel axum
+# repose déjà — rien de neuf à télécharger ni à compiler.
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+
+# L'icône du serveur dans la barre des tâches (`plateau`) : déjà dans l'arbre
+# par la fenêtre, rien de neuf à compiler. Ce ne sont pas des crates Tauri
+# (aucune vue web) : une icône, son menu, une boucle de messages.
+tray-icon = { version = "0.24", optional = true }
+tao = { version = "0.35", optional = true }
+png = { version = "0.17", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+# « Démarrer avec Windows » : une valeur sous HKCU\…\Run, rien d'autre.
+winreg = { version = "0.55", optional = true }
+
+[features]
+# Sur la machine, le serveur porte son icône (menu façon Laragon) ; le
+# déploiement en ligne du même binaire se construit sans
+# (`--no-default-features`), et `--sans-plateau` l'éteint au lancement.
+default = ["plateau"]
+plateau = ["dep:tray-icon", "dep:tao", "dep:png", "dep:winreg"]
+
+[dev-dependencies]
+solo-core = { path = "../solo-core", features = ["test-support"] }
+tower = { workspace = true }
+# Sceller un secret de test comme le ferait un appareil.
+p256 = { workspace = true }
+rand = { workspace = true }
+# Ouvrir une lecture comme le ferait le Keystore du téléphone.
+rsa = { workspace = true }
+sha1 = { workspace = true }
+sha2 = { workspace = true }
+aes-gcm = { workspace = true }
+base64 = { workspace = true }

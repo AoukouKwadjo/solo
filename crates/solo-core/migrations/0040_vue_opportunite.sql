@@ -1,0 +1,45 @@
+-- L'opportunité d'une vue — tâche `intra-vue-moment`.
+--
+-- « Déclarer le moment qui décide **laquelle des deux dimensions domine** : au
+-- coup d'œil, l'attention est rare et la vue la moins coûteuse gagne ; à
+-- l'examen, l'attention est disponible et c'est la vue qui en dit le plus qui
+-- gagne ; et une troisième dimension, temporelle, dit si le moment est
+-- **opportun** — une information juste au mauvais moment est du bruit. »
+--
+-- ## Trois dimensions, trois mécanismes différents
+--
+-- | dimension | où elle vit | ce qu'elle fait |
+-- |---|---|---|
+-- | coût de rendu / coût d'attention | colonnes de `vue` (0039) | classent, en douceur |
+-- | le **moment** — coup d'œil ou examen | paramètre d'appel, jamais stocké | dit laquelle des deux domine |
+-- | l'**opportunité** — l'état du projet | ces deux colonnes | écarte, franchement |
+--
+-- Les deux premières produisent une préférence ; la troisième produit une
+-- exclusion. Les confondre serait une erreur : une vue chère reste choisissable
+-- quand rien de mieux n'existe, alors qu'une vue inopportune ne doit pas
+-- apparaître même seule.
+--
+-- ## Pourquoi le vocabulaire des conditions et pas un nouveau
+--
+-- L'idéation le dit : « le crochet temporel existe déjà en trois endroits du
+-- dépôt — le moment opportun d'une voie, les déclencheurs, la péremption — et
+-- aucun n'a jamais servi à l'affichage ».
+--
+-- Celui des **déclencheurs** (S29) convient exactement : un vocabulaire fermé de
+-- comparaisons d'état, calculables maintenant et sans interprétation. En écrire
+-- un second donnerait deux vocabulaires qui divergeraient en silence — le défaut
+-- que `intra-ordre-partage` interdit une ligne plus loin.
+--
+-- ## Pourquoi une migration séparée de 0039
+--
+-- Parce que 0039 est **déjà appliquée**. La règle du dépôt, payée en S27 par un
+-- agent qui ne démarrait plus : on ne modifie jamais une migration appliquée.
+-- Les tests, qui repartent d'une base neuve, ne l'auraient pas vu.
+
+-- La condition d'état qui rend cette vue opportune. NULL = toujours opportune.
+-- Vocabulaire fermé, vérifié à l'écriture contre `declencheur::CONDITIONS`.
+ALTER TABLE vue ADD COLUMN condition_opportune VARCHAR(32);
+
+-- Ce que la condition désigne : un code de recette, un concept, un genre
+-- d'anomalie. Même rôle que `declencheur.sujet`.
+ALTER TABLE vue ADD COLUMN sujet_opportun VARCHAR(190);

@@ -1,0 +1,23 @@
+-- Observations d'exploitation — tâche d'idéation `archi-observations-perf`.
+--
+-- « Recette **nettement plus lente qu'à son habitude** » suppose de comparer une
+-- exécution à son propre passé. Les compteurs cumulés de la 0025 donnent
+-- l'habitude (durée totale / aboutissements) ; il manque **la dernière**.
+--
+-- Une colonne, pas une table. L'idéation pose la contrainte elle-même : « le
+-- journal, voyant passer tout le trafic, ne doit pas devenir le goulot qu'il est
+-- chargé d'observer ». Garder l'historique complet des durées permettrait de
+-- meilleures statistiques et coûterait une ligne par exécution — exactement ce
+-- qui est proscrit. Une dernière valeur suffit à répondre à la seule question
+-- posée : « est-ce que ça vient de déraper ? »
+--
+-- Ce qu'on perd, et qui est assumé : on ne saura pas si la dérive dure depuis
+-- trois exécutions ou depuis une seule.
+--
+-- Pourquoi une migration à part alors que `mesure` date de la migration
+-- précédente : **on ne modifie jamais une migration déjà appliquée** (leçon de
+-- S27, payée par un agent qui refusait de démarrer). Savoir si la 0025 a déjà
+-- tourné quelque part demanderait de le vérifier ; ajouter une 0026 ne demande
+-- rien du tout.
+
+ALTER TABLE mesure ADD COLUMN derniere_duree_ms INTEGER NOT NULL DEFAULT 0;

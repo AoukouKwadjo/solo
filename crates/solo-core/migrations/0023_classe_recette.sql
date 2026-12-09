@@ -1,0 +1,14 @@
+-- Classe d'opération d'une recette — tâche `archi-classe-operation`.
+--
+-- « Chaque verbe et chaque recette déclare sa classe ; **sans classe, refus au
+-- registre**. Le seuil décide du régime avant d'exécuter. »
+--
+-- Pour les **verbes**, la garantie est plus forte que ce que le SQL peut
+-- offrir : ils vivent dans un tableau `const` où le champ est obligatoire, donc
+-- un verbe sans classe **ne compile pas**. Pour les recettes, qui sont de la
+-- donnée, c'est un refus à l'écriture (`operation::exiger`).
+--
+-- `DEFAULT 'court'` sert **uniquement** aux lignes déjà écrites : sans lui, la
+-- migration échouerait sur une base qui contient des recettes. Toute nouvelle
+-- déclaration doit nommer sa classe — le défaut SQL n'est pas un défaut d'API.
+ALTER TABLE recette ADD COLUMN classe VARCHAR(16) NOT NULL DEFAULT 'court';

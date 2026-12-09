@@ -1,0 +1,46 @@
+[package]
+name = "solo"
+description = "Solo — cockpit desktop agentique de gestion multi-projets piloté par Claude Code"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "solo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+# Les seules dépendances Tauri du dépôt vivent ici : le cœur ne doit jamais
+# pouvoir les atteindre (cf. Cargo.toml du workspace).
+[dependencies]
+# Le cœur, uniquement pour son type d'erreur : la fenêtre n'a plus de logique.
+solo-core = { path = "../crates/solo-core" }
+# L'agent, pour deux choses seulement : savoir OÙ vivent les données et lire le
+# jeton local. La fenêtre ne sert jamais de requête — elle lance l'agent et lui
+# parle. Partager ce crate plutôt que recopier ces vingt lignes évite la dérive
+# la plus coûteuse qui soit : deux idées différentes du même chemin de fichier.
+solo-agent = { path = "../crates/solo-agent" }
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+# tauri-plugin-dialog : sélecteur de fichier/dossier natif (scan de répertoire).
+tauri-plugin-dialog = "2"
+serde = { workspace = true }
+# serde_json : lire la sonde `/sante` de l'agent (empreinte, pid) — déjà dans le
+# workspace, aucune nouvelle dépendance pour le dépôt.
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+
+[dev-dependencies]
+# tokio : runtime async pour les tests d'intégration (#[tokio::test]).
+tokio = { workspace = true }
+# En test seulement : donne accès à la base jetable migrée du cœur.
+solo-core = { path = "../crates/solo-core", features = ["test-support"] }
+

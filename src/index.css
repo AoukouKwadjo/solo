@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+/* Le thème est commuté par la classe `.dark` sur <html> (cf. stores/ui.ts).
+   Sans ce variant, les utilitaires `dark:` suivraient la préférence OS et non
+   la classe → mélange clair/sombre à l'écran. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Coins carrés sur toute l'UI — deux exceptions qui **s'opposent
+   explicitement** à la règle plutôt que de la contourner :
+
+     `.taskbar`  — la barre des tâches et son contenu ;
+     `.arrondi`  — **l'élément lui-même**, et lui seul : fenêtres, navigation
+                   basse, onglets en badges. Pas de cascade aux enfants, au
+                   contraire de `.taskbar` : arrondir une fenêtre ne doit pas
+                   arrondir les tableaux qu'elle contient.
+
+   Une exception nommée vaut mieux qu'un `!important` de plus dans un
+   composant : elle se cherche, et elle se retire. */
+*:not(.taskbar):not(.taskbar *):not(.arrondi) {
+  border-radius: 0 !important;
+}
+
+/* Couleurs sémantiques centralisées, commutables clair/sombre via la classe
+   `.dark` sur <html> (cf. stores/ui.ts). Les composants utilisent bg-surface,
+   text-fg, text-muted, border-bord… au lieu de couleurs en dur. */
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface2: var(--c-surface2);
+  --color-fg: var(--c-fg);
+  --color-muted: var(--c-muted);
+  --color-bord: var(--c-bord);
+  --color-negatif: var(--c-negatif);
+}
+
+:root {
+  --c-bg: #e9e9ee;
+  --c-surface: #ffffff;
+  --c-surface2: #ffffff;
+  --c-negatif: #000000;
+  --c-fg: #1d1f27;
+  --c-muted: #6b7280;
+  --c-bord: rgba(0, 0, 0, 0.1);
+}
+
+.dark {
+  --c-bg: #0b0b0e;
+  --c-surface: #18181b;
+  --c-surface2: #232327;
+  --c-negatif: #ffffff;
+  --c-fg: #f4f4f5;
+  --c-muted: #a1a1aa;
+  --c-bord: rgba(255, 255, 255, 0.1);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-fg);
+}
+
+/* Rendu markdown (moteur de rendu de la connaissance). */
+.markdown {
+  font-size: 0.875rem;
+  color: var(--c-fg);
+  line-height: 1.5;
+}
+.markdown h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0.4rem 0;
+}
+.markdown h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0.4rem 0;
+}
+.markdown h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0.3rem 0;
+}
+.markdown p {
+  margin: 0.4rem 0;
+}
+.markdown ul,
+.markdown ol {
+  margin: 0.4rem 0;
+  padding-left: 1.25rem;
+}
+.markdown ul {
+  list-style: disc;
+}
+.markdown ol {
+  list-style: decimal;
+}
+.markdown a {
+  color: #6366f1;
+  text-decoration: underline;
+}
+.markdown code {
+  background: color-mix(in oklab, var(--c-fg) 10%, transparent);
+  padding: 0 0.25rem;
+  border-radius: 0.25rem;
+  font-size: 0.8em;
+}
+.markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+}
+.markdown th,
+.markdown td {
+  border: 1px solid var(--c-bord);
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+.markdown th {
+  font-weight: 600;
+  background: var(--c-surface2);
+}
+
+/* Scrollbars masquées (le défilement reste actif). */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+/* Exception nommée : `.defilant` REMONTRE sa barre. Une zone qu'on parcourt
+   sans le savoir (un diagramme plus large que sa carte) doit dire qu'elle
+   continue — masquer la barre y cache de l'information, pas du décor. */
+.defilant {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--c-fg) 28%, transparent) transparent;
+}
+.defilant::-webkit-scrollbar {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+.defilant::-webkit-scrollbar-track {
+  background: transparent;
+}
+.defilant::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--c-fg) 28%, transparent);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.defilant::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--c-fg) 45%, transparent);
+  background-clip: content-box;
+}
+
+/* Le menu des modules du client mobile : chaque entrée monte depuis le bouton
+   flottant (`src/mobile/ProjetMobile.tsx`). */
+@keyframes monter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Le panneau de détail sur téléphone : il glisse depuis le bas de l'écran
+   (`components/ui/detail-panel.tsx`). */
+@keyframes feuille {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}

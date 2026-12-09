@@ -1,0 +1,23 @@
+#!/bin/sh
+# Le dépôt public de Solo (GitHub) ne reçoit que la branche `publique`,
+# fabriquée par scripts/publier.mjs sans la connaissance interne. Tout commit
+# qui n'en descend pas est refusé : une branche de développement poussée là
+# publierait CLAUDE.md, .solo/, les bilans et les accès.
+#
+# Installation : cp scripts/hooks/pre-push .git/hooks/pre-push
+nom="$1"
+url="$2"
+case "$nom $url" in
+  public\ *|*github.com/AoukouKwadjo/solo*|*github.com:AoukouKwadjo/solo*) ;;
+  *) exit 0 ;;
+esac
+zero=0000000000000000000000000000000000000000
+while read -r ref_locale sha_local ref_distante sha_distant; do
+  [ "$sha_local" = "$zero" ] && continue
+  if ! git merge-base --is-ancestor "$sha_local" refs/heads/publique 2>/dev/null; then
+    echo "pre-push : « $ref_locale » n'est pas une publication." >&2
+    echo "Le dépôt public ne reçoit que la branche publique : node scripts/publier.mjs --pousser" >&2
+    exit 1
+  fi
+done
+exit 0

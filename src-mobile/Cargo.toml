@@ -1,0 +1,34 @@
+[package]
+name = "solo-mobile"
+description = "Solo au téléphone — la coquille Tauri (Android d'abord) du client web"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+# Même raison que `src-tauri` : le suffixe évite le conflit lib/bin sous Windows.
+# `cdylib` est ce que charge l'application Android.
+name = "solo_mobile_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+# Le hors-ligne : une copie de la base (ce qui voyage, `extraction::CLASSEMENT`)
+# lue par le **même** répartiteur que l'agent, sans icône ni runner — même
+# commande, même réponse qu'au bureau.
+[dependencies]
+solo-core = { path = "../crates/solo-core" }
+solo-agent = { path = "../crates/solo-agent", default-features = false }
+tokio = { workspace = true }
+tauri = { version = "2", features = [] }
+# tauri-plugin-barcode-scanner : scanner, dans l'app, le QR code de « Mes
+# appareils » — le même que la PWA ouvre avec l'appareil photo.
+tauri-plugin-barcode-scanner = "~2.4"
+# tauri-plugin-opener : ouvrir l'APK d'une mise à jour dans le navigateur du
+# téléphone — la WebView de l'app ne sait pas télécharger un fichier. Déjà
+# utilisé par la fenêtre du bureau, même version.
+tauri-plugin-opener = "2"
+serde = { workspace = true }
+serde_json = { workspace = true }

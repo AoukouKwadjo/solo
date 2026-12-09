@@ -1,0 +1,12 @@
+{
+  "name": "Solo",
+  "short_name": "Solo",
+  "description": "Consulter ses projets Solo, du téléphone à l'écran large.",
+  "start_url": "/mobile.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1e1b4b",
+  "theme_color": "#1e1b4b",
+  "lang": "fr",
+  "icons": [{ "src": "/vite.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

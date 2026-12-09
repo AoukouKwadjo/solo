@@ -1,0 +1,35 @@
+-- L'échelle de dégradation — tâche `intra-degradation`.
+--
+-- « Remplacer le tout ou rien par **quatre crans déclarés** : montrer
+-- pleinement, montrer une partie, un appel à l'action, mentionner que la chose
+-- existe. Le plancher est la mention ; il n'y a pas de cinquième cran. »
+--
+-- ## Ce que cette colonne remplace
+--
+-- Le **masquage**, hérité de la déclaration de capacités (S4), qui était
+-- jusqu'ici la seule issue lorsqu'une vue ne pouvait pas être rendue — capacité
+-- absente, place insuffisante, budget épuisé.
+--
+--   « Le masquage produit un écran qui ment par omission : rien ne distingue une
+--   donnée absente d'une donnée non montrée. »
+--
+-- ## Pourquoi le vocabulaire est fermé et vit dans le code
+--
+-- Comme les verbes (S18), les classes d'opération (S34) et les formats de
+-- réponse (S52). La raison est la même à chaque fois : **chaque cran suppose un
+-- comportement écrit**. Un cinquième cran ajouté en base n'aurait aucun code
+-- pour le rendre, et il descendrait silencieusement au cran d'en dessous.
+--
+-- D'où un `CHECK` et non un registre.
+--
+-- ## Le plancher ne se déclare pas
+--
+-- Une vue peut être déclarée au cran `mention`, mais ce n'est pas nécessaire :
+-- le cœur sait fabriquer une mention à partir du **libellé du sujet**, qui
+-- existe toujours. C'est ce qui rend vraie la phrase de la tâche — « descendre
+-- d'un cran est toujours possible, puisque le dernier ne coûte presque rien » —
+-- et c'est ce qui fait de « le système ne cache jamais rien » une garantie
+-- plutôt qu'un principe.
+
+ALTER TABLE vue ADD COLUMN cran VARCHAR(20) NOT NULL DEFAULT 'plein'
+    CHECK (cran IN ('plein', 'partiel', 'appel-a-l-action', 'mention'));

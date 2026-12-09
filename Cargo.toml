@@ -1,0 +1,77 @@
+# Workspace Cargo de Solo.
+#
+# Cible de l'idéation `architecture-noyau` : trois crates au même niveau —
+# `solo-core` (le cœur portable, aucun accès système, compilable pour le
+# navigateur), `solo-agent` (le service qui l'expose) et `src-tauri` (la fenêtre,
+# devenue un simple client). Aujourd'hui seul `src-tauri` existe ; les membres
+# s'ajoutent au fil des sessions de la phase D.
+#
+# Règle structurante : les dépendances Tauri ne sont **jamais** déclarées ici,
+# uniquement dans `src-tauri`. Le cœur ne doit pas pouvoir les atteindre.
+
+[workspace]
+resolver = "2"
+members = ["src-tauri", "src-mobile", "crates/solo-core", "crates/solo-agent"]
+
+# La compilation incrémentale a rempli 8,7 Go de `target/debug/incremental` en
+# une journée et saturé le disque deux fois. Les recompilations complètes sont
+# un peu plus lentes, mais elles tiennent dans l'espace disponible. À remettre à
+# `true` quand la place ne manque plus.
+[profile.dev]
+incremental = false
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Aoukou Kwadjo Raphaël"]
+license = "Apache-2.0"
+
+# Versions centralisées : les crates du workspace y font référence avec
+# `workspace = true`, ce qui empêche deux membres de diverger sur une version.
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# anyhow : erreurs applicatives ergonomiques (cf. .claude/rules/code-style.md).
+anyhow = "1"
+# thiserror : erreurs typées exposées hors d'un module et à la frontière IPC.
+thiserror = "1"
+# sqlx : base propre de Solo en **SQLite** (fichier dans app_data_dir) + migrations.
+# `mysql` reste activé : il sert à l'**audit** des bases (MySQL/MariaDB) des projets gérés.
+sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "mysql", "migrate"] }
+# serde_yaml : parse les props YAML du contrat de connaissance (.solo/).
+serde_yaml = "0.9"
+# base64 : encode l'icône d'un projet en data URL, et les secrets chiffrés du vault.
+base64 = "0.22"
+# include_dir : embarque les gabarits `.solo/` et `.claude/` dans le binaire.
+include_dir = "0.7"
+# aes-gcm : chiffrement AES-256-GCM des secrets du vault (valeur chiffrée au repos).
+aes-gcm = "0.10"
+# keyring : clé maître du vault dans le keyring OS (Windows Credential Manager),
+# jamais écrite dans un fichier de l'app.
+keyring = { version = "3", features = ["windows-native"] }
+# rand : génération de la clé maître (256 bits) et des nonces via OsRng.
+rand = "0.8"
+# sha2 : empreinte des jetons d'appareil — la base n'en garde jamais la valeur.
+sha2 = "0.10"
+# p256 + hkdf : le **sceau** — un appareil chiffre un secret pour la machine
+# (ECDH P-256 éphémère, HKDF-SHA256, AES-256-GCM) avant de le mettre en file.
+# P-256 parce que c'est la courbe que WebCrypto offre partout, Android compris.
+p256 = { version = "0.13", default-features = false, features = ["ecdh", "std"] }
+hkdf = "0.12"
+rsa = "0.9"
+sha1 = "0.10"
+# tokio : runtime async de `solo-agent` (et des tests d'intégration).
+tokio = { version = "1", features = ["macros", "rt", "rt-multi-thread", "net"] }
+# axum : la surface HTTP de l'agent — un seul serveur pour les deux déploiements
+# (machine et, plus tard, en ligne). Cf. l'idéation `architecture-noyau`.
+axum = "0.8"
+# dirs : localise le dossier de données de l'app **sans Tauri**, pour que l'agent
+# et la fenêtre visent le même `solo.db`.
+dirs = "5"
+# tower : en tests seulement — `oneshot` appelle le routeur axum sans ouvrir de
+# socket, donc sans port ni course entre tests.
+tower = { version = "0.5", features = ["util"] }
+# tower-http : CORS en liste explicite — la webview (port 1420) et le navigateur
+# n'ont pas la même origine que l'agent (port 47821), et le jeton est une
+# authentification : pas d'origine « * ».
+tower-http = { version = "0.6", features = ["cors", "fs"] }

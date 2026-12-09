@@ -1,0 +1,142 @@
+{
+  "_": [
+    "Socle de présentation — tâche `intra-socle-presentation`.",
+    "",
+    "« Un projet neuf doit avoir un écran utilisable sans que personne n'ait rien",
+    "déclaré. Sans socle, la première ouverture donnerait une interface",
+    "parfaitement correcte et désespérément vide — ce qui s'est déjà produit une",
+    "fois dans ce dépôt, à l'écran Décision, et a coûté une session entière pour",
+    "être réparé. »",
+    "",
+    "Ce fichier décrit ce que TOUT projet de développement a en commun. Il ne",
+    "décrit aucun projet particulier : c'est le rôle du contexte local.",
+    "",
+    "Chaque module répond à la question d'admission — quel problème est plus",
+    "facile à régler ici qu'ailleurs. Un module qui ne saurait pas y répondre",
+    "serait refusé à l'écriture, y compris depuis ce fichier."
+  ],
+
+  "genres_sujet": [
+    { "code": "valeur-de-concept", "libelle": "Valeur d'un concept" },
+    { "code": "etat-de-recette", "libelle": "État d'une recette" },
+    { "code": "collection", "libelle": "Collection d'éléments" },
+    { "code": "sante", "libelle": "Santé du projet" },
+    { "code": "structure", "libelle": "Structure de l'interface" }
+  ],
+
+  "modules": [
+    {
+      "code": "atelier",
+      "titre": "Atelier",
+      "icone": "hammer",
+      "probleme": "décider quoi faire maintenant sur ce projet sans relire tout son historique",
+      "ordre": 0
+    },
+    {
+      "code": "connaissance",
+      "titre": "Connaissance",
+      "icone": "brain",
+      "probleme": "retrouver ce que Claude a compris du projet sans rouvrir les fichiers un par un",
+      "ordre": 1
+    },
+    {
+      "code": "depot",
+      "titre": "Dépôt",
+      "icone": "git-branch",
+      "probleme": "voir l'état du dépôt et agir dessus sans ouvrir GitLab ni un client git",
+      "ordre": 2
+    },
+    {
+      "code": "ressources",
+      "titre": "Ressources",
+      "icone": "folder",
+      "probleme": "savoir ce qui a été confié au projet et ce qui lui manque encore",
+      "ordre": 3
+    }
+  ],
+
+  "sujets": [
+    { "genre": "etat-de-recette", "code": "decision-ouverte", "libelle": "Questions en attente",
+      "description": "Ce que Solo ne sait pas encore et qui bloque une recette." },
+    { "genre": "etat-de-recette", "code": "recettes-pretes", "libelle": "Recettes prêtes",
+      "description": "Ce qui peut être déroulé tout de suite." },
+    { "genre": "valeur-de-concept", "code": "memoire-projet", "libelle": "Ce qui est connu",
+      "description": "Les valeurs acquises pour ce projet." },
+    { "genre": "collection", "code": "activite-recente", "libelle": "Activité récente" },
+    { "genre": "valeur-de-concept", "code": "depot-etat", "libelle": "État du dépôt" },
+    { "genre": "collection", "code": "depot-branches", "libelle": "Branches" },
+    { "genre": "collection", "code": "assets-projet", "libelle": "Fichiers confiés" },
+    { "genre": "sante", "code": "anomalies", "libelle": "Anomalies consignées" },
+    { "genre": "structure", "code": "carte-projet", "libelle": "Carte du projet",
+      "description": "Le graphe lui-même : ce que ce projet contient, où c'est rangé, à quelle distance." }
+  ],
+
+  "_vues": [
+    "Les vues brutes d'abord : une synthèse déclarée avant sa source serait",
+    "refusée (`intra-arete-vers-le-brut`), et c'est très bien — l'ordre du",
+    "fichier porte la dépendance au lieu de la supposer.",
+    "",
+    "Aucune vue au cran `mention` : le plancher se fabrique tout seul depuis le",
+    "libellé du sujet. Le déclarer serait du bruit."
+  ],
+
+  "vues": [
+    { "sujet_code": "decision-ouverte", "genre": "tableau", "cible": "tableau-questions",
+      "cout_rendu": 0, "cout_attention": 2 },
+    { "sujet_code": "decision-ouverte", "genre": "valeur", "cible": "compte-questions",
+      "cout_rendu": 0, "cout_attention": 0, "cran": "partiel" },
+
+    { "sujet_code": "recettes-pretes", "genre": "tableau", "cible": "tableau-recettes",
+      "cout_rendu": 0, "cout_attention": 2 },
+    { "sujet_code": "recettes-pretes", "genre": "valeur", "cible": "compte-recettes",
+      "cout_rendu": 0, "cout_attention": 0, "cran": "partiel" },
+
+    { "sujet_code": "memoire-projet", "genre": "tableau", "cible": "tableau-memoire",
+      "cout_rendu": 0, "cout_attention": 3 },
+    { "sujet_code": "memoire-projet", "genre": "explication", "cible": "resume-memoire",
+      "cout_rendu": 1, "cout_attention": 1, "synthese": true, "cible_brut": "tableau-memoire" },
+
+    { "sujet_code": "activite-recente", "genre": "tableau", "cible": "tableau-activite",
+      "cout_rendu": 0, "cout_attention": 2 },
+
+    { "sujet_code": "depot-etat", "genre": "valeur", "cible": "carte-stat-depot",
+      "cout_rendu": 0, "cout_attention": 1 },
+
+    { "sujet_code": "depot-branches", "genre": "tableau", "cible": "tableau-branches",
+      "cout_rendu": 0, "cout_attention": 2 },
+
+    { "sujet_code": "assets-projet", "genre": "tableau", "cible": "tableau-assets",
+      "cout_rendu": 0, "cout_attention": 2 },
+
+    { "sujet_code": "anomalies", "genre": "tableau", "cible": "tableau-anomalies",
+      "cout_rendu": 0, "cout_attention": 2,
+      "condition_opportune": "anomalie-presente", "sujet_opportun": "ingestion" },
+
+    { "sujet_code": "carte-projet", "genre": "visualisation", "cible": "carte-graphe",
+      "cout_rendu": 3, "cout_attention": 1,
+      "capacite_requise": "graphe", "moment_opportun": "examen",
+      "synthese": true, "cible_brut": "tableau-memoire" }
+  ],
+
+  "pages": [
+    { "module_code": "atelier", "code": "a-faire", "titre": "À faire", "ordre": 0 },
+    { "module_code": "atelier", "code": "carte", "titre": "Carte", "ordre": 1 },
+    { "module_code": "connaissance", "code": "acquis", "titre": "Acquis", "ordre": 0 },
+    { "module_code": "connaissance", "code": "sante", "titre": "Santé", "ordre": 1 },
+    { "module_code": "depot", "code": "etat", "titre": "État", "ordre": 0 },
+    { "module_code": "depot", "code": "activite", "titre": "Activité", "ordre": 1 },
+    { "module_code": "ressources", "code": "fichiers", "titre": "Fichiers", "ordre": 0 }
+  ],
+
+  "composants": [
+    { "module_code": "atelier", "page_code": "a-faire", "sujet_code": "decision-ouverte", "ordre": 0 },
+    { "module_code": "atelier", "page_code": "a-faire", "sujet_code": "recettes-pretes", "ordre": 1 },
+    { "module_code": "atelier", "page_code": "carte", "sujet_code": "carte-projet", "ordre": 0 },
+    { "module_code": "connaissance", "page_code": "acquis", "sujet_code": "memoire-projet", "ordre": 0 },
+    { "module_code": "connaissance", "page_code": "sante", "sujet_code": "anomalies", "ordre": 0 },
+    { "module_code": "depot", "page_code": "etat", "sujet_code": "depot-etat", "ordre": 0 },
+    { "module_code": "depot", "page_code": "etat", "sujet_code": "depot-branches", "ordre": 1 },
+    { "module_code": "depot", "page_code": "activite", "sujet_code": "activite-recente", "ordre": 0 },
+    { "module_code": "ressources", "page_code": "fichiers", "sujet_code": "assets-projet", "ordre": 0 }
+  ]
+}

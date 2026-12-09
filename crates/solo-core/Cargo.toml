@@ -1,0 +1,64 @@
+# `solo-core` — le cœur de Solo.
+#
+# Cible (idéation `architecture-noyau`) : un seul cœur, compilé pour Windows,
+# Mac, Linux **et le navigateur** (WebAssembly). D'où la règle qui commande tout :
+# **aucun accès système ici** — ni fichier, ni processus, ni horloge, ni réseau,
+# ni gestionnaire de secrets. La cible de compilation sert de test à la règle.
+#
+# État : la règle est devenue **une obligation vérifiable** (`archi-coeur-portable`).
+# Tout accès système vit derrière la porte `systeme-natif` ci-dessous, et
+# `cargo check -p solo-core --no-default-features` compile le cœur sans lui.
+# Acquis avant cela : **aucune dépendance Tauri**, garanti par `s1_coeur_sans_tauri`.
+
+[package]
+name = "solo-core"
+description = "Cœur portable de Solo : modèle, connaissance et magasin"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+sqlx = { workspace = true }
+base64 = { workspace = true }
+include_dir = { workspace = true }
+aes-gcm = { workspace = true }
+# Le gestionnaire de secrets du système est la seule **dépendance** qui franchit
+# la frontière : elle est donc optionnelle, et non compilée sans `systeme-natif`.
+# (`aes-gcm`, `rand`, `base64` sont du calcul pur : ils passent la frontière.)
+keyring = { workspace = true, optional = true }
+rand = { workspace = true }
+sha2 = { workspace = true }
+p256 = { workspace = true }
+hkdf = { workspace = true }
+# Sceller un secret pour la clé d'un téléphone (RSA-OAEP, ce que le Keystore
+# Android sait ouvrir) : `vault::lecture`. Déjà dans l'arbre par sqlx-mysql.
+rsa = { workspace = true }
+sha1 = { workspace = true }
+
+[features]
+default = ["systeme-natif"]
+
+# **La frontière du cœur portable** (`archi-coeur-portable`).
+#
+# Tout ce qui touche le système — fichiers d'un projet, gabarits écrits sur le
+# disque, médias, coffre-fort — vit derrière cette porte. Un `cargo check
+# -p solo-core --no-default-features` compile le cœur **sans** ces modules :
+# c'est la preuve que la logique (modèle, identité, décision, recettes) n'en
+# dépend pas.
+#
+# La règle était écrite comme une intention depuis le début ; la voici devenue
+# une obligation vérifiable.
+systeme-natif = ["dep:keyring"]
+
+# Expose les aides de test (base jetable) aux crates qui testent par-dessus le
+# cœur. Jamais activée dans un build de production.
+test-support = []
+
+[dev-dependencies]
+tokio = { workspace = true }
